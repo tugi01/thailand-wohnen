@@ -98,9 +98,10 @@ const TH = {
   async loadDetail(l){
     l.detailTried = true;
     if(l.detailLoaded || l.own || !DETAIL_URL.test(l.url||'')) return null;   // Preis, Fotos, Text immer von der Originalseite
+    if(typeof l.url !== 'string' || l.url.length >= 600 || /[?#]/.test(l.url)) return null;
     if(TH.detail.has(l.url)) return TH.merge(l, TH.detail.get(l.url));
     try {
-      const r = await fetch(`https://krabi-wohnen-img.tugrulc.workers.dev/detail?u=${encodeURIComponent(l.url)}`);
+      const r = await fetch(`https://krabi-wohnen-img.tugrulc.workers.dev/detail?u=${encodeURIComponent(l.url)}`, {credentials:'omit', redirect:'error', referrerPolicy:'no-referrer'});
       const d = await r.json(); TH.detail.set(l.url, d);
       if(d.gone){ l.gone = true; return l; }
       return TH.merge(l, d);

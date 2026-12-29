@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f2b33">
 <meta name="robots" content="noindex">
@@ -47,10 +49,10 @@ code{font-size:.86em;overflow-wrap:anywhere}
   <p>Wenn Sie die Karte anzeigen, lädt Ihr Browser Kartenkacheln (World Street Map) von Esri unter server.arcgisonline.com. Esri erhält dabei Ihre IP-Adresse und den sichtbaren Kartenausschnitt.</p>
 
   <h2 id="ortssuche">5. Ortssuche</h2>
-  <p>Nur wenn Sie unter „Ort hinzufügen“ einen Suchbegriff eingeben, wird dieser Text zusammen mit Ihrer IP-Adresse an OpenStreetMap Nominatim (nominatim.openstreetmap.org) gesendet.</p>
+  <p>„Lokal suchen“ und die Eingabetaste durchsuchen nur die Ortsliste auf Ihrem Gerät. Nur über „Suchtext an OpenStreetMap Nominatim senden“ wird der Suchtext zusammen mit Ihrer IP-Adresse und der Herkunftsdomain der App an OpenStreetMap Nominatim (nominatim.openstreetmap.org) gesendet.</p>
 
   <h2 id="fotos">6. Inseratfotos</h2>
-  <p>Fotos werden direkt von den Bildservern der Portale geladen (images.bahtsold.com, f.meezub.com, bcdn.propertyhub.in.th, bcdn.renthub.in.th; FazWaz über den Worker). Diese erhalten beim Anzeigen eines Fotos Ihre IP-Adresse und gegebenenfalls die Referrer-Angabe; ihre Server können außerhalb der EU liegen.</p>
+  <p>Fotos werden direkt von den Bildservern der Portale geladen (images.bahtsold.com, f.meezub.com, bcdn.propertyhub.in.th, bcdn.renthub.in.th; FazWaz über den Worker). Diese erhalten beim Anzeigen eines Fotos Ihre IP-Adresse, aber laut Referrer-Richtlinie der App keine verweisende Seitenadresse; ihre Server können außerhalb der EU liegen.</p>
 
   <h2 id="links">7. Externe Links</h2>
   <p>Original-Inseratseiten, Google Maps (Ort oder Route) und die Suche auf Facebook Marketplace öffnen sich erst nach Ihrem Klick. Ab dann verarbeitet der jeweilige Anbieter Daten in eigener Verantwortung. Inserate, Fotos und Beschreibungen gehören den jeweiligen Portalen beziehungsweise Inserierenden; die App verlinkt jeweils auf das Original.</p>

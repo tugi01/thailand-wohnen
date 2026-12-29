@@ -48,9 +48,11 @@ jobs:
       - name: Ganz-Thailand-Daten dazulegen (liegen im Release, nicht im Repo)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          if gh release download th-data -p th-data.tar.gz -D /tmp; then
-            tar -xzf /tmp/th-data.tar.gz -C site/data && test -f site/data/th/index.json && echo '{"ready":true}' > site/data/th-status.json
-          fi
+          set -eu
+          gh release download th-data -p th-data.tar.gz -D /tmp
+          tar -xzf /tmp/th-data.tar.gz -C site/data
+          python3 -c 'import json; d=json.load(open("site/data/th/index.json")); assert d["count"] > 0 and d["tiles"] and d["provinces"]'
+          echo '{"ready":true}' > site/data/th-status.json
       - name: Versionsnummer in Dateinamen (verhindert alte Versionen im Handy-Speicher)
         run: sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" site/index.html
       - uses: actions/configure-pages@v5

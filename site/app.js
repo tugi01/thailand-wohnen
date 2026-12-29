@@ -159,7 +159,7 @@ const pCheck = l => !l.own && !l.price_list && !l.detailLoaded && l.price && (l.
 const NOT_HOME_URL = /\/ads\/(?:studio-|\d+-bedroom-)?(?:warehouse|office|retail-space|land|hotel|whole-building|restaurant|factory)-for-(?:rent|sale)/;
 const NOT_HOME_TITLE = /^(?!.*\b(?:houses?|villas?|condos?|apartments?|bedrooms?|beds?|br|homes?|townhouses?|studios?)\b).*\b(?:land|plot|rai|warehouse|factory|office|retail|showroom|restaurant)\b/i;
 // Inserate, deren Originalseite der Detail-Dienst lesen kann (Preis, Fotos, Beschreibung)
-const DETAIL_URL = /dotproperty\.co\.th\/en\/ads\/|propertyhub\.in\.th\/en\/listings\/|renthub\.in\.th\/en\//;
+const DETAIL_URL = /^https:\/\/(?:www\.dotproperty\.co\.th\/en\/ads\/|propertyhub\.in\.th\/en\/listings\/|www\.renthub\.in\.th\/en\/)/;
 const srcName = l => l.own ? 'Eigenes Inserat' : /propertyhub/.test(l.url||'') ? 'PropertyHub' : /renthub/.test(l.url||'') ? 'Renthub'
   : /bahtsold/.test(l.url||'') ? 'BahtSold' : /meezub/.test(l.url||'') ? 'Meezub' : /dotproperty/.test(l.url||'') ? 'DotProperty / FazWaz' : (l.source||'').split(' ')[0] || 'Anbieter';
 const isHome = l => !(NOT_HOME_URL.test(l.url||'') || (!/dotproperty/.test(l.url||'') && NOT_HOME_TITLE.test(l.title||'')));
@@ -922,6 +922,7 @@ function bindUi(){
   $('#ownCancel').onclick = userClose;
   $('#plClose').onclick = userClose;
   $('#plForm').onsubmit = e => { e.preventDefault(); searchPlace($('#plInput').value); };
+  $('#plWeb').onclick = () => searchPlace($('#plInput').value, true);
   $('#wPrice').addEventListener('invalid', e => { e.preventDefault(); $('#wPrice').classList.add('bad'); toast('Bitte die Monatsmiete in ฿ eintragen'); $('#wPrice').focus(); });
   $('#wPrice').addEventListener('input', () => $('#wPrice').classList.remove('bad'));
   document.addEventListener('keydown', e => { const c = e.target.closest?.('.card'); if(c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openDetail(c.dataset.id); } });
@@ -1018,12 +1019,14 @@ function renderPlaceSheet(){
   $('#plSugg').innerHTML = (rich.length ? `<h4>Ausführlich (Straßen-km)</h4><div class="plrow">${rich.map(btn).join('')}</div>` : '') +
     TOWN_GROUPS.map(([g, ts]) => { const free = ts.filter(t => !have.has(t[0])); return free.length ? `<h4>${esc(g)}</h4><div class="plrow">${free.map(btn).join('')}</div>` : ''; }).join('');
 }
-async function searchPlace(q){
+async function searchPlace(q, online = false){
   const hits = $('#plHits'); q = q.trim(); if(!q) return;
   const local = TOWNS.filter(t => t[0].toLowerCase().includes(q.toLowerCase()));
   hits.innerHTML = '<p class="muted">Suche …</p>';
   let web = [];
-  try { const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=th&accept-language=de&q=${encodeURIComponent(q)}`);
+  if (online) try { const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=th&accept-language=de&q=${encodeURIComponent(q)}`, {
+      credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'strict-origin'
+    });
     web = (await r.json()).map(x => [x.display_name.split(',').slice(0,2).join(',').trim(), +x.lat, +x.lon]); } catch {}
   const list = [...local, ...web.filter(w => !local.some(l => Math.abs(l[1]-w[1]) < .05 && Math.abs(l[2]-w[2]) < .05))].slice(0, 6);
   hits.innerHTML = list.length ? list.map(t => `<button type="button" class="pl" data-pladd='${esc(JSON.stringify({name:t[0].split(',')[0], lat:t[1], lng:t[2]}))}'>＋ ${esc(t[0])}</button>`).join('')

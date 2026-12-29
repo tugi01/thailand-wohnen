@@ -241,6 +241,7 @@ input.bad{outline:2px solid #c0392b;outline-offset:1px}
 .plchip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:650}
 .plchip button{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:.9rem;cursor:pointer}
 .plform{display:flex;gap:8px;margin:4px 0 10px}.plform input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:inherit;background:var(--card);color:inherit}
+#plWeb{max-width:100%;white-space:normal;min-height:44px}
 .plform button{min-height:44px;border-radius:12px;padding:0 14px;font:inherit;font-weight:700}
 .plhits,.plsugg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #places h3{font-size:.95rem;margin:14px 0 8px}

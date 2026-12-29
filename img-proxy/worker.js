@@ -17,6 +17,23 @@ const MONTHS = Object.fromEntries(
 
 export default {
   async fetch(request, env, ctx) {
+    let res;
+    try { res = await route(request, ctx); }
+    catch { res = json({ ok: false }, 502); }
+    // Auch ältere Cachetreffer und Fehler mit denselben Schutzheadern ausliefern.
+    const h = new Headers(res.headers);
+    h.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    h.set('X-Frame-Options', 'DENY');
+    h.set('X-Content-Type-Options', 'nosniff');
+    h.set('Referrer-Policy', 'no-referrer');
+    h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    h.set('Strict-Transport-Security', 'max-age=31536000');
+    if (!res.ok) h.set('Cache-Control', 'no-store');
+    return new Response(res.body, { status: res.status, headers: h });
+  },
+};
+
+async function route(request, ctx) {
     const url = new URL(request.url);
     if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
     if (url.pathname === '/detail') return detail(url, ctx);
@@ -28,7 +45,7 @@ export default {
     let res = await cache.match(key);
     if (!res) {
       const upstream = `https://www.dotproperty.co.th/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=60`;
-      const r = await fetch(upstream, { headers: { 'User-Agent': 'Mozilla/5.0 KrabiWohnen-ImageProxy', 'Accept': 'image/avif,image/webp,image/jpeg,*/*' } });
+      const r = await fetch(upstream, { redirect: 'error', headers: { 'User-Agent': 'Mozilla/5.0 KrabiWohnen-ImageProxy', 'Accept': 'image/avif,image/webp,image/jpeg,*/*' } });
       const type = r.headers.get('content-type') || '';
       if (!r.ok || !type.startsWith('image/')) return new Response('Upstream error', { status: 502 });
       res = new Response(r.body, { headers: {
@@ -41,8 +58,7 @@ export default {
       ctx.waitUntil(cache.put(key, res.clone()));
     }
     return res;
-  },
-};
+}
 
 // ---------- Detail-Dienst ----------
 
@@ -72,7 +88,7 @@ async function detail(url, ctx) {
   if (hit) return withMaxAge(hit, 86400);
   let r;
   try {
-    r = await fetch(u, { headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en' } });
+    r = await fetch(u, { redirect: 'error', headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en' } });
   } catch {
     return json({ ok: false }, 502);
   }
